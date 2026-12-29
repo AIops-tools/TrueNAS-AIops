@@ -124,7 +124,7 @@ def _non_json_message(base_url: str, path: str, body: str) -> str:
         f"base URL must include the API base path (expected {base_url.rstrip('/')} to end in "
         f"/api/v2.0). This is reported rather than treated as an empty result on purpose: "
         f"silently returning nothing here would make a misconfigured target look like a "
-        f"healthy appliance with no pools, no disks and no alerts. Body starts: {snippet}"
+        "healthy appliance with no pools, no disks and no alerts."
     )
 
 
@@ -217,19 +217,26 @@ class TrueNASConnection:
                 status_code=resp.status_code,
                 path=path,
             )
-        if not resp.content:
-            # Genuinely empty: the middleware answers DELETE and some POSTs with
-            # a 2xx and no body. "The server reported nothing" is the true
-            # reading, so {} is correct here and stays.
+        read = method.upper() == "GET"
+        if not resp.content and not read:
             return {}
         try:
-            return resp.json()
-        except ValueError as exc:
+            data = resp.json() if resp.content else None
+        except (ValueError, RecursionError):
+            if not read:
+                raise httpx.RemoteProtocolError(
+                    "Invalid write response. Verify the operation before retrying."
+                ) from None
             raise NonJsonResponse(
                 _non_json_message(self._target.base_url, path, resp.text),
-                status_code=resp.status_code,
-                path=path,
-            ) from exc
+                status_code=resp.status_code, path=path,
+            ) from None
+        if data is None and read:
+            raise TrueNASApiError(
+                "Expected JSON data, received an empty or null response.",
+                status_code=resp.status_code, path=path,
+            )
+        return data
 
     def get(self, path: str, **kwargs: Any) -> Any:
         return self.request("GET", path, **kwargs)

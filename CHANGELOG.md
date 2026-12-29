@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.14.3 — 2026-12-29
+
+- Reject empty, null or undecodable JSON reads with an explicit API error. Keep legitimate empty write acknowledgements.
+- Keep empty write acknowledgements and stop quoting unreadable response bodies in the diagnostic.
+
 ## v0.14.2 — 2026-12-29
 
 - Add bounded `secret set --stdin` input, retain hidden prompts and legacy `--value` compatibility, and warn about command-line exposure on stderr. Reject invalid or conflicting stdin before unlocking the credential store.

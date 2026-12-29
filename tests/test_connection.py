@@ -142,9 +142,10 @@ def test_transport_error_is_wrapped_with_reachability_hint():
 
 
 @pytest.mark.unit
-def test_empty_content_returns_empty_dict():
+def test_empty_content_raises():
     conn = _conn(resp=_Resp(200, content=b""))
-    assert conn.get("/x") == {}
+    with pytest.raises(TrueNASApiError):
+        conn.get("/x")
 
 
 class _BadJson(_Resp):
@@ -189,7 +190,7 @@ def test_non_json_non_html_body_does_not_claim_html():
 def test_empty_body_still_returns_empty_dict():
     """204/empty-body is a genuine 'the server reported nothing' — it must stay."""
     conn = _conn(resp=_Resp(200, content=b""))
-    assert conn.get("/x") == {}
+    assert conn.delete("/x") == {}
 
 
 @pytest.mark.unit
