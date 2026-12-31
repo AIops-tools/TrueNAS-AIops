@@ -178,9 +178,12 @@ Create the API key in the TrueNAS UI under **Credentials → API Keys**. For
 non-interactive use (MCP server, CI, cron) export the master password so the
 store can be unlocked without a prompt:
 
-```bash
-export TRUENAS_AIOPS_MASTER_PASSWORD='your-master-password'
-```
+If the server needs to unlock `secrets.enc`, inject `TRUENAS_AIOPS_MASTER_PASSWORD`
+at launch from a secret manager or a protected launcher. Check that the MCP
+client passes it to the server. Keep the value out of client JSON, shell
+history and logs. Restrict access to the process environment and its children.
+Client settings, legacy files and backups can contain plaintext even when
+the store is encrypted. Rotate exposed credentials and secure or remove old copies.
 
 > **Where that password then lives**: an exported variable is readable by
 > every process this shell starts and is recorded by shell history. On a

@@ -50,7 +50,7 @@ tagged `risk_level=high`, captures the snapshot's BEFORE state for the audit
 record, and records no undo token.
 
 ### SSL/TLS Verification
-`verify_ssl` defaults to true; disable only for self-signed lab certificates.
+`verify_ssl` defaults to true; trust the issuing CA and keep verification enabled.
 
 ### Prompt-Injection Protection
 All TrueNAS-API-returned text (pool/dataset names, alert messages, descriptions)
